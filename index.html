@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year | To อุ้มอ้วงง</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Mali:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="moo2.css">
+</head>
+<body>
+
+    <div id="envelope-screen">
+        <div class="envelope-card">
+            <div class="envelope-icon">💌</div>
+            <h2 class="envelope-title">มีจดหมายถึงอุ้มอ้วงง</h2>
+            <p class="envelope-sub">อยากเปิดอ่านจดหมายปีใหม่นี้ไหมคะ?</p>
+            <div class="envelope-buttons">
+                <button id="btn-open" onclick="openEnvelope()">เปิด</button>
+                <button id="btn-no">ไม่เปิด</button>
+            </div>
+        </div>
+    </div>
+    <div id="main-content" class="main-layout">
+        <div class="photo-frame photo-left">
+            <img src="A.png" alt="Memory A">
+            <p class="photo-caption">รูปคู่ที่ชอบ</p>
+        </div>
+
+        <div class="wrapper">
+            <h1 id="main-title">Happy New Year 2027 นะคะที่รัก</h1>
+
+            <div class="content-box">
+                <h2>ขอบคุณที่อยู่ด้วยกันมาตลอดปีนี้นะคะ</h2>
+                <p class="intro-text">
+                    ปีนี้มีเรื่องราวเกิดขึ้นเยอะแยะเลย แต่สิ่งที่ดีที่สุดในปีนี้คือการได้มีเธออยู่ข้าง ๆ
+                    ไม่ว่าจะเหนื่อยหรือเจอกับอะไร แค่มีเธอคอยอยู่ด้วย ทุกอย่างก็ดีขึ้นหมดเลย
+                </p>
+                <p>
+                    Always you. Happy New Year, my love.
+                </p>
+            </div>
+
+            <div class="content-box wish-card">
+                <h3>คำสัญญาสำหรับปีใหม่นี้</h3>
+                <ul>
+                    <li>ปี 2027 นี้ก็จะยังคอยอยู่ข้าง ๆ และซัพพอร์ตเธอเหมือนเดิมนะ</li>
+                    <li>ขอให้เธอสุขภาพแข็งแรง ยิ้มเยอะ ๆ และมีความสุขในทุกวัน</li>
+                    <li>ไว้ไปเที่ยวและสร้างความทรงจำดี ๆ ด้วยกันอีกเยอะ ๆ นะคะอุ้มอ้วงงง</li>
+                    <li>ร้ากกกกกกกกกกกกกกกกกกกแฟนนนนนนนนนนนนนนนนน</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="photo-frame photo-right">
+            <img src="B.jpg" alt="Memory B">
+            <p class="photo-caption">Happy New Year</p>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="i_found_you.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="music-btn" onclick="toggleMusic()">🔊 ปิดเพลง</button>
+
+<script>
+        const music = document.getElementById("bg-music");
+        const musicBtn = document.getElementById("music-btn");
+        const envelopeScreen = document.getElementById("envelope-screen");
+        const mainContent = document.getElementById("main-content");
+        const btnOpen = document.getElementById("btn-open");
+        const btnNo = document.getElementById("btn-no");
+
+        if (music) music.volume = 0.15;
+        function openEnvelope() {
+            envelopeScreen.classList.add("hide");
+            mainContent.classList.add("show");
+            if (musicBtn) musicBtn.classList.add("show");
+            if (btnNo) btnNo.style.display = "none"; 
+
+            if (music) {
+                music.play().then(() => {
+                    musicBtn.textContent = "🔊 ปิดเพลง";
+                }).catch(() => {
+                    musicBtn.textContent = "🔇 เปิดเพลง";
+                });
+            }
+        }
+
+        if (btnOpen) {
+            btnOpen.addEventListener("click", openEnvelope);
+        }
+
+        function toggleMusic() {
+            if (!music) return;
+            if (music.paused) {
+                music.play();
+                musicBtn.textContent = "🔊 ปิดเพลง";
+            } else {
+                music.pause();
+                musicBtn.textContent = "🔇 เปิดเพลง";
+            }
+        }
+        let isDetached = false;
+        function moveNoButton(e) {
+            if (!btnNo) return;
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (!isDetached) {
+                const rect = btnNo.getBoundingClientRect();
+                document.body.appendChild(btnNo);
+                btnNo.style.position = "fixed";
+                btnNo.style.margin = "0";
+                btnNo.style.left = rect.left + "px";
+                btnNo.style.top = rect.top + "px";
+                btnNo.offsetHeight; 
+                isDetached = true;
+            }
+            const padding = 40; 
+            const maxX = Math.max(padding, window.innerWidth - btnNo.offsetWidth - padding);
+            const maxY = Math.max(padding, window.innerHeight - btnNo.offsetHeight - padding);
+
+            const randomX = padding + Math.random() * (maxX - padding);
+            const randomY = padding + Math.random() * (maxY - padding);
+
+            btnNo.style.left = randomX + "px";
+            btnNo.style.top = randomY + "px";
+        }
+
+        if (btnNo) {
+            btnNo.addEventListener("mouseenter", moveNoButton);
+            btnNo.addEventListener("mousedown", moveNoButton);
+            btnNo.addEventListener("click", moveNoButton);
+            btnNo.addEventListener("touchstart", moveNoButton, { passive: false });
+        }
+    </script>
