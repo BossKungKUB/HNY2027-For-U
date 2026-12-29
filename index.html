@@ -17,15 +17,16 @@
             <h2 class="envelope-title">มีจดหมายถึงอุ้มอ้วงง</h2>
             <p class="envelope-sub">อยากเปิดอ่านจดหมายปีใหม่นี้ไหมคะ?</p>
             <div class="envelope-buttons">
-                <button id="btn-open" onclick="openEnvelope()">เปิด</button>
+                <button id="btn-open">เปิด</button>
                 <button id="btn-no">ไม่เปิด</button>
             </div>
         </div>
     </div>
+
     <div id="main-content" class="main-layout">
-        <div class="photo-frame photo-left">
+        <div class="photo-frame photo-left" onclick="openGallery('couple')">
             <img src="A.png" alt="Memory A">
-            <p class="photo-caption">รูปคู่ที่ชอบ</p>
+            <p class="photo-caption">รูปคู่ที่ชอบ (กดดูเพิ่ม)</p>
         </div>
 
         <div class="wrapper">
@@ -53,19 +54,44 @@
             </div>
         </div>
 
-        <div class="photo-frame photo-right">
+        <div class="photo-frame photo-right" onclick="openGallery('solo')">
             <img src="B.jpg" alt="Memory B">
-            <p class="photo-caption">Happy New Year</p>
+            <p class="photo-caption">Happy New Year (กดดูเพิ่ม)</p>
         </div>
+    </div>
+
+    <!-- หน้าต่างแกลเลอรีรูปภาพ -->
+    <div id="gallery-modal" class="gallery-modal" onclick="closeGalleryOutside(event)">
+        <div class="gallery-container">
+            <div class="gallery-header">
+                <h2 id="gallery-title">ความทรงจำของเรา</h2>
+                <button class="btn-back" onclick="closeGallery()">← กลับ</button>
+            </div>
+            <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+    </div>
+
+    <!-- หน้าต่างขยายดูรูปทีละภาพเต็มจอ (Lightbox) -->
+    <div id="lightbox-modal" class="lightbox-modal" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="closeLightbox()">×</button>
+        <img id="lightbox-img" src="" alt="Full View">
     </div>
 
     <audio id="bg-music" loop>
         <source src="i_found_you.mp3" type="audio/mpeg">
     </audio>
 
-    <button id="music-btn" onclick="toggleMusic()">🔊 ปิดเพลง</button>
+    <!-- ปุ่มแผ่นเสียง: ปก C.png นิ่ง ๆ + แผ่นเสียงหมุนด้านขวา -->
+    <button id="music-btn" onclick="toggleMusic()" aria-label="เปิด/ปิดเพลง">
+        <div class="vinyl-disc">
+            <div class="vinyl-label"></div>
+        </div>
+        <div class="album-cover">
+            <img src="C.png" alt="Until I Found You">
+        </div>
+    </button>
 
-<script>
+    <script>
         const music = document.getElementById("bg-music");
         const musicBtn = document.getElementById("music-btn");
         const envelopeScreen = document.getElementById("envelope-screen");
@@ -74,17 +100,18 @@
         const btnNo = document.getElementById("btn-no");
 
         if (music) music.volume = 0.15;
+
         function openEnvelope() {
             envelopeScreen.classList.add("hide");
             mainContent.classList.add("show");
             if (musicBtn) musicBtn.classList.add("show");
-            if (btnNo) btnNo.style.display = "none"; 
+            if (btnNo) btnNo.style.display = "none";
 
             if (music) {
                 music.play().then(() => {
-                    musicBtn.textContent = "🔊 ปิดเพลง";
+                    musicBtn.classList.add("playing");
                 }).catch(() => {
-                    musicBtn.textContent = "🔇 เปิดเพลง";
+                    musicBtn.classList.remove("playing");
                 });
             }
         }
@@ -96,39 +123,49 @@
         function toggleMusic() {
             if (!music) return;
             if (music.paused) {
-                music.play();
-                musicBtn.textContent = "🔊 ปิดเพลง";
+                music.play().then(() => {
+                    musicBtn.classList.add("playing");
+                }).catch(() => {});
             } else {
                 music.pause();
-                musicBtn.textContent = "🔇 เปิดเพลง";
+                musicBtn.classList.remove("playing");
             }
         }
+
+        // ปุ่ม "ไม่เปิด" วิ่งหนีเมาส์ 60 FPS+
         let isDetached = false;
+        let baseX = 0;
+        let baseY = 0;
+
         function moveNoButton(e) {
             if (!btnNo) return;
             if (e) {
                 e.preventDefault();
                 e.stopPropagation();
             }
+
             if (!isDetached) {
                 const rect = btnNo.getBoundingClientRect();
+                baseX = rect.left;
+                baseY = rect.top;
                 document.body.appendChild(btnNo);
                 btnNo.style.position = "fixed";
                 btnNo.style.margin = "0";
-                btnNo.style.left = rect.left + "px";
-                btnNo.style.top = rect.top + "px";
-                btnNo.offsetHeight; 
+                btnNo.style.left = "0px";
+                btnNo.style.top = "0px";
+                btnNo.style.transform = `translate3d(${baseX}px, ${baseY}px, 0)`;
+                btnNo.offsetHeight;
                 isDetached = true;
             }
-            const padding = 40; 
+
+            const padding = 40;
             const maxX = Math.max(padding, window.innerWidth - btnNo.offsetWidth - padding);
             const maxY = Math.max(padding, window.innerHeight - btnNo.offsetHeight - padding);
 
             const randomX = padding + Math.random() * (maxX - padding);
             const randomY = padding + Math.random() * (maxY - padding);
 
-            btnNo.style.left = randomX + "px";
-            btnNo.style.top = randomY + "px";
+            btnNo.style.transform = `translate3d(${randomX}px, ${randomY}px, 0)`;
         }
 
         if (btnNo) {
@@ -137,4 +174,66 @@
             btnNo.addEventListener("click", moveNoButton);
             btnNo.addEventListener("touchstart", moveNoButton, { passive: false });
         }
+
+        // แกลเลอรีรูปภาพ (ไม่มีข้อความบอกลำดับ)
+        const couplePhotos = [
+            "K1.jpg", "K2.jpg", "K3.jpg", "K4.jpg", "K5.jpg"
+        ];
+
+        const soloPhotos = [
+            "D1.jpg", "D2.jpg", "D3.jpg", "D4.jpg", "D5.jpg",
+            "D6.jpg", "D7.jpg", "D8.jpg", "D9.jpg"
+        ];
+
+        const galleryModal = document.getElementById("gallery-modal");
+        const galleryTitle = document.getElementById("gallery-title");
+        const galleryGrid = document.getElementById("gallery-grid");
+
+        function openGallery(type) {
+            const list = type === "couple" ? couplePhotos : soloPhotos;
+            galleryTitle.textContent = type === "couple"
+                ? "รูปคู่ของเรา 💕"
+                : "รูปเดี่ยวในปีนี้ ✨";
+
+            galleryGrid.innerHTML = list.map(src => `
+                <div class="gallery-item" onclick="openLightbox('${src}')">
+                    <img src="${src}" alt="Memory">
+                </div>
+            `).join("");
+
+            galleryModal.classList.add("show");
+        }
+
+        function closeGallery() {
+            galleryModal.classList.remove("show");
+        }
+
+        function closeGalleryOutside(e) {
+            if (e.target === galleryModal) {
+                closeGallery();
+            }
+        }
+
+        // Lightbox ขยายดูทีละภาพเต็มจอ
+        const lightboxModal = document.getElementById("lightbox-modal");
+        const lightboxImg = document.getElementById("lightbox-img");
+
+        function openLightbox(src) {
+            lightboxImg.src = src;
+            lightboxModal.classList.add("show");
+        }
+
+        function closeLightbox(e) {
+            if (!e || e.target === lightboxModal || e.target.classList.contains("lightbox-close")) {
+                lightboxModal.classList.remove("show");
+            }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && lightboxModal.classList.contains("show")) {
+                lightboxModal.classList.remove("show");
+            }
+        });
     </script>
+</body>
+</html>
